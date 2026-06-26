@@ -18,6 +18,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = UIWindow(windowScene: scene)
         window?.rootViewController = LoginViewController()
         window?.makeKeyAndVisible()
+        
     }
 }
 

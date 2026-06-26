@@ -11,6 +11,9 @@ final class LoginViewController: UIViewController {
     
     // MARK: - Properties & UIElements
     
+    private let login = User.getUser().login
+    private let password = User.getUser().password
+    
     let detailsImageView: UIImageView = {
         let imageView = UIImageView(image: UIImage(named: "DetailsBackgroundImage"))
         
@@ -89,8 +92,8 @@ final class LoginViewController: UIViewController {
         let stackView = UIStackView()
         
         stackView.axis = .vertical
-        stackView.alignment = .trailing
         stackView.distribution = .fillEqually
+        stackView.alignment = .trailing
         stackView.spacing = 20
         
         return stackView
@@ -100,15 +103,16 @@ final class LoginViewController: UIViewController {
         let stackView = UIStackView()
         
         stackView.axis = .vertical
-        stackView.alignment = .fill
         stackView.distribution = .fillEqually
+        stackView.alignment = .fill
         stackView.spacing = 15
         
         return stackView
     }()
     
-    let loginButton: UIButton = {
+    private lazy var loginButton: UIButton = {
         let button = UIButton(type: .system)
+        button.addTarget(self, action: #selector(showTabBar), for: .touchUpInside)
         
         button.setTitle("Войти", for: .normal)
         button.backgroundColor = #colorLiteral(red: 0.9253495336, green: 0.8074828386, blue: 0.8097720742, alpha: 1)
@@ -235,10 +239,22 @@ final class LoginViewController: UIViewController {
         
         view.backgroundColor = .white
         
-        setupLayout()
         setupUIControlPreferences(element: loginTextField, passwordTextField,
                                   loginButton, registerButton)
         setupFontSettings()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        setupLayout()
+    }
+    
+    
+    // MARK: - Override methods
+    
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        view.endEditing(true)
     }
     
     
@@ -300,8 +316,9 @@ final class LoginViewController: UIViewController {
         
         NSLayoutConstraint.activate([
             textAreasStackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            textAreasStackView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -50),
-            textAreasStackView.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.725)
+            textAreasStackView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
+            textAreasStackView.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.725),
+            textAreasStackView.heightAnchor.constraint(equalToConstant: 100)
         ])
         
         textFieldsStackView.widthAnchor.constraint(equalTo: textAreasStackView.widthAnchor, multiplier: 0.65).isActive = true
@@ -332,7 +349,6 @@ final class LoginViewController: UIViewController {
             supportButtonStackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             supportButtonStackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -50)
         ])
-        
     }
     
     
@@ -381,6 +397,36 @@ final class LoginViewController: UIViewController {
         textFields.forEach {
             $0.font = UIFont(name: fontFamily, size: fontSize)
         }
+    }
+    
+    
+    // MARK: - Private methods
+    
+    @objc func showTabBar() {
+        
+        guard loginTextField.text == login, passwordTextField.text == password else {
+            getAlertController(title: "Неверно введены данные пользователя",
+                               message: "Введите корректные данные пользователя и повторите попытку")
+            
+            passwordTextField.text = ""
+            
+            return
+        }
+        
+        let tabBarController = MainTabBarController()
+        tabBarController.modalPresentationStyle = .fullScreen
+        tabBarController.preferredTransition = .crossDissolve
+        present(tabBarController, animated: true)
+    }
+    
+    private func getAlertController(title: String, message: String, textField: UITextField? = nil) {
+        let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        let okAction = UIAlertAction(title: "OK", style: .default) { _ in
+            textField?.text = ""
+        }
+        alertController.addAction(okAction)
+        
+        present(alertController, animated: true)
     }
 }
 
